@@ -1,0 +1,11 @@
+# Install once with `pre-commit install`, or enable the equivalent tracked hook
+# with `git config core.hooksPath .githooks`. Both execute scripts/check.sh.
+repos:
+  - repo: local
+    hooks:
+      - id: terraform-module-checks
+        name: Terraform module checks
+        entry: ./scripts/check.sh
+        language: system
+        pass_filenames: false
+        always_run: true

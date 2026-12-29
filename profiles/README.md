@@ -5,7 +5,7 @@ environments. Update them as deployments evolve.
 
 | Profile | File | Current shape |
 |---|---|---|
-| dev | `dev.tfvars` | Local VictoriaMetrics vmsingle, 30Gi/14d, HDD storage class, no Tailscale exposure, no optional cost/application/autoscaler rules, vmsingle hourly/daily series limits. |
+| dev | `dev.tfvars` | Local VictoriaMetrics vmsingle, 30Gi/14d, HDD storage class, no Tailscale exposure, no optional integration dashboards or application/autoscaler rules, vmsingle hourly/daily series limits. |
 | stg | `stg.tfvars` | Mimir on Wasabi using staging-only prefixes in the shared `eqinilet-mimir` bucket, smaller tenant limits, per-metric/label caps, Tailscale exposure, observability-stg namespace. |
 | prod | `prod.tfvars` | Matches the deployed central hub: Mimir on Wasabi with `blocks`/`ruler`/`alertmanager` prefixes, dedicated observability node pool, Tailscale exposure, full built-in rule set, tighter Mimir cardinality limits; the cost dashboard is supplied by the calling stack through `additional_dashboards`. |
 

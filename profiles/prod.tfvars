@@ -2,7 +2,8 @@
 #
 # Production profile matching the currently deployed central hub: Mimir on
 # Wasabi object storage, dedicated observability node pool, Tailscale exposure,
-# and the full cost/application/autoscaler rule sets.
+# and the full built-in application/autoscaler rule sets. The cost dashboard is
+# supplied by the calling stack through additional_dashboards.
 namespace     = "observability"
 storage_class = "vultr-block-storage"
 cluster_name  = "eqinilet-main"
