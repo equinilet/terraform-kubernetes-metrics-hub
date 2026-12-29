@@ -92,7 +92,13 @@ runs the same script.
   The module `.gitignore` un-ignores `profiles/*.tfvars` for this reason; other
   `.tfvars` files remain ignored.
 - Update `README.md` and the relevant `profiles/*.tfvars` when adding or
-  changing environment-tunable inputs.
+  changing environment-tunable inputs. The module reference in README.md is
+  generated between `BEGIN_TF_DOCS` and `END_TF_DOCS`; regenerate it with:
+
+  ```sh
+  terraform-docs markdown table --output-file README.md --output-mode inject .
+  ```
+
 - Dashboards committed under `dashboards/` must be valid JSON and must be the
   core Kubernetes dashboards shipped with the module. Integration-specific
   dashboards (for example the cost-exporter dashboard) belong in the consuming
