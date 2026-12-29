@@ -149,13 +149,14 @@ and should stay on (`mimir_s3_insecure = false`,
 
 ## Usage — no Tailscale
 
-The usage snippets use a local sibling checkout for `source`. When consuming the
-module from another repository, replace it with the published module source or a
-tagged `git::` URL for this repository.
+The usage snippets use the published Terraform Registry address. For a local
+sibling checkout, use `source = "../terraform-kubernetes-metrics-hub"` and omit
+`version`; for a Git ref, use a tagged `git::` URL for this repository.
 
 ```hcl
 module "metrics_hub" {
-  source = "../terraform-kubernetes-metrics-hub"
+  source  = "equinilet/metrics-hub/kubernetes"
+  version = "0.1.0"
 
   providers = {
     helm.cluster       = helm
@@ -175,7 +176,8 @@ module "metrics_hub" {
 
 ```hcl
 module "metrics_hub" {
-  source = "../terraform-kubernetes-metrics-hub"
+  source  = "equinilet/metrics-hub/kubernetes"
+  version = "0.1.0"
 
   providers = {
     helm.cluster       = helm
@@ -221,7 +223,8 @@ prefixes different (or set `mimir_s3_alertmanager_bucket` to point elsewhere).
 
 ```hcl
 module "metrics_hub" {
-  source = "../terraform-kubernetes-metrics-hub"
+  source  = "equinilet/metrics-hub/kubernetes"
+  version = "0.1.0"
 
   providers = {
     helm.cluster       = helm
@@ -258,7 +261,8 @@ environment variables, never in the Mimir ConfigMap.
 
 ```hcl
 module "metrics_hub" {
-  source = "../terraform-kubernetes-metrics-hub"
+  source  = "equinilet/metrics-hub/kubernetes"
+  version = "0.1.0"
 
   providers = {
     helm.cluster       = helm
@@ -520,4 +524,8 @@ Security reports: see [SECURITY.md](SECURITY.md). Community expectations are in
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+The module code is MIT — see [LICENSE](LICENSE). The bundled Kubernetes
+dashboards are derived from the Apache-2.0-licensed
+`dotdc/grafana-dashboards-kubernetes` project; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).

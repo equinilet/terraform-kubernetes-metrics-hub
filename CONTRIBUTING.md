@@ -123,7 +123,9 @@ tests here whenever resource conditionals, outputs or validations change.
 
 ## Releasing
 
-Published module versions are git tags. Before tagging:
+The module is published to the Terraform Registry as
+`equinilet/metrics-hub/kubernetes`; published versions are semver git tags.
+Before tagging:
 
 1. Ensure the PR pipeline passes.
 2. Update `README.md`, examples and profiles for the release.
