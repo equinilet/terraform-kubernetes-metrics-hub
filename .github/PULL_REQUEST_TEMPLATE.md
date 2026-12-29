@@ -15,6 +15,7 @@
 
 - [ ] `./scripts/check.sh` passes locally
 - [ ] `terraform fmt -recursive` is clean
+- [ ] Terraform tests pass (`terraform test`)
 - [ ] Terraform examples validate
 - [ ] Dashboard JSON files are valid (if changed)
 - [ ] Public interface changes are reflected in `variables.tf` / `outputs.tf`

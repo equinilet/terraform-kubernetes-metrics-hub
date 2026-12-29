@@ -10,6 +10,12 @@ cd "$repo_root"
 echo "==> Checking Terraform formatting"
 terraform fmt -check -recursive
 
+echo "==> Running Terraform tests"
+if [[ ! -d .terraform ]]; then
+  terraform init -backend=false -input=false -no-color >/dev/null
+fi
+terraform test -no-color
+
 echo "==> Validating Terraform examples"
 for dir in examples/*/; do
   [[ -d "$dir" ]] || continue

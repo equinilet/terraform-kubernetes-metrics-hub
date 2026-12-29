@@ -31,8 +31,9 @@ jobs:
           terraform_version: "1.16.6"
           terraform_wrapper: false
 
-      # Runs terraform fmt -check -recursive, validates every example root
-      # (the module itself has provider configuration_aliases and is validated
-      # through its callers), and checks every dashboard JSON file.
+      # Runs terraform fmt -check -recursive, the mocked-provider Terraform
+      # tests, validation for every example root (the module itself has provider
+      # configuration_aliases and is validated through its callers), and
+      # dashboard JSON checks.
       - name: Run module checks
         run: ./scripts/check.sh

@@ -26,12 +26,14 @@ Before finishing any change, run:
 This is the source of truth for the commit hook and the PR pipeline. It runs:
 
 - `terraform fmt -check -recursive`
+- `terraform test` against `tests/`
 - `terraform init -backend=false` / `terraform validate` for every example root
 - dashboard JSON syntax checks
 
 Do not run `terraform validate` on the repository root: the module declares
 provider `configuration_aliases` and is only valid in the context of a caller.
-The examples under `examples/` are the validation roots.
+The `tests/*.tftest.hcl` files mock those aliased providers, and the examples
+under `examples/` are the validation roots.
 
 Do not git commit, tag, or push unless the user explicitly asks.
 
@@ -62,6 +64,7 @@ Do not git commit, tag, or push unless the user explicitly asks.
 | `alerting.tf` / `rules.tf` | vmalert/Alertmanager wiring and alert rule groups |
 | `kube_state_metrics.tf` / `node_exporter.tf` | Supporting exporters |
 | `profiles/*.tfvars` | Intentionally committed, non-secret environment profiles |
+| `tests/*.tftest.hcl` | Mocked-provider Terraform tests (no cluster required) |
 | `examples/*` | Consumer roots used as validation fixtures |
 | `scripts/check.sh` | Shared local hook and CI validation entrypoint |
 | `.github/workflows/ci.yml` | PR/push pipeline |
@@ -132,6 +135,9 @@ Do not git commit, tag, or push unless the user explicitly asks.
 - **Profiles are committed but `.tfvars` generally is not.** The module
   `.gitignore` has `!profiles/*.tfvars`; keep that exception and keep profiles
   secret-free.
+- **Terraform version status lives in the README matrix.** Update
+  `## Terraform version matrix` after validating a new Terraform release; do
+  not claim a version is tested unless it was actually run.
 
 ## Releasing
 

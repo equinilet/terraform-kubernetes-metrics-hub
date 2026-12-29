@@ -39,14 +39,17 @@ Run the same checks as the PR pipeline:
 That runs:
 
 1. `terraform fmt -check -recursive`
-2. `terraform init -backend=false` (where needed) and `terraform validate` for
+2. `terraform test` against the mocked-provider tests in `tests/`
+3. `terraform init -backend=false` (where needed) and `terraform validate` for
    every root under `examples/`
-3. JSON syntax validation for every file under `dashboards/`
+4. JSON syntax validation for every file under `dashboards/`
 
 To iterate manually:
 
 ```sh
 terraform fmt -recursive
+terraform init -backend=false
+terraform test
 for ex in examples/*/; do
   terraform -chdir="$ex" init -backend=false -input=false
   terraform -chdir="$ex" validate
@@ -89,7 +92,13 @@ runs the same script.
   The module `.gitignore` un-ignores `profiles/*.tfvars` for this reason; other
   `.tfvars` files remain ignored.
 - Update `README.md` and the relevant `profiles/*.tfvars` when adding or
-  changing environment-tunable inputs.
+  changing environment-tunable inputs. The module reference in README.md is
+  generated between `BEGIN_TF_DOCS` and `END_TF_DOCS`; regenerate it with:
+
+  ```sh
+  terraform-docs markdown table --output-file README.md --output-mode inject .
+  ```
+
 - Dashboards committed under `dashboards/` must be valid JSON and must be the
   core Kubernetes dashboards shipped with the module. Integration-specific
   dashboards (for example the cost-exporter dashboard) belong in the consuming
@@ -106,14 +115,17 @@ runs the same script.
 
 ## Tests
 
-There is currently no `tests/` Terraform test suite. The validation script
-checks formatting, example validation and dashboard JSON. If you add native
-Terraform tests (`.tftest.hcl`), add them to `scripts/check.sh` and the CI
-workflow so they run on every PR.
+Native Terraform tests live in `tests/` and use mocked provider aliases, so
+they plan without a cluster. They cover backend selection, the vmsingle PVC
+lifecycle, Tailscale outputs and Ingresses, NetworkPolicies, and additional
+dashboards. `scripts/check.sh` and CI run them on every change. Add or update
+tests here whenever resource conditionals, outputs or validations change.
 
 ## Releasing
 
-Published module versions are git tags. Before tagging:
+The module is published to the Terraform Registry as
+`equinilet/metrics-hub/kubernetes`; published versions are semver git tags.
+Before tagging:
 
 1. Ensure the PR pipeline passes.
 2. Update `README.md`, examples and profiles for the release.
