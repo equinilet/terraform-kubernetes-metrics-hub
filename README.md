@@ -515,6 +515,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the development loop, commit hooks,
 validation pipeline and release process. Coding agents should follow
 [AGENTS.md](AGENTS.md).
 
+Security reports: see [SECURITY.md](SECURITY.md). Community expectations are in
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
