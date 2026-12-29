@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: "/examples/mimir-wasabi"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: "/examples/minimal-non-tailscale"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: "/examples/tailscale"
+    schedule:
+      interval: weekly

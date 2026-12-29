@@ -135,6 +135,9 @@ Do not git commit, tag, or push unless the user explicitly asks.
 - **Profiles are committed but `.tfvars` generally is not.** The module
   `.gitignore` has `!profiles/*.tfvars`; keep that exception and keep profiles
   secret-free.
+- **Terraform version status lives in the README matrix.** Update
+  `## Terraform version matrix` after validating a new Terraform release; do
+  not claim a version is tested unless it was actually run.
 
 ## Releasing
 

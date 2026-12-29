@@ -67,6 +67,21 @@ For Mimir (`mimir_enabled = true`), also provide:
 The module creates the namespace by default. Set `create_namespace = false` when
 the namespace already exists or is managed elsewhere.
 
+## Terraform version matrix
+
+The module declares `terraform { required_version = ">= 1.6" }` in `main.tf`.
+The current CI run uses Terraform `1.16.6`.
+
+| Terraform version | Status |
+|---|---|
+| `1.16.6` | Tested in CI |
+| `>= 1.6` and `< 1.16.6` | Allowed by the version constraint; not currently tested in CI |
+| `> 1.16.6` | Not yet tested |
+
+When validating a newer Terraform release, update this table with the tested
+version and result. Native tests use mocked provider aliases and require no
+cluster credentials.
+
 ## Tailscale exposure
 
 When `tailscale_expose = true`:
