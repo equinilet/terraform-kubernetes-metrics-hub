@@ -39,14 +39,17 @@ Run the same checks as the PR pipeline:
 That runs:
 
 1. `terraform fmt -check -recursive`
-2. `terraform init -backend=false` (where needed) and `terraform validate` for
+2. `terraform test` against the mocked-provider tests in `tests/`
+3. `terraform init -backend=false` (where needed) and `terraform validate` for
    every root under `examples/`
-3. JSON syntax validation for every file under `dashboards/`
+4. JSON syntax validation for every file under `dashboards/`
 
 To iterate manually:
 
 ```sh
 terraform fmt -recursive
+terraform init -backend=false
+terraform test
 for ex in examples/*/; do
   terraform -chdir="$ex" init -backend=false -input=false
   terraform -chdir="$ex" validate
@@ -106,10 +109,11 @@ runs the same script.
 
 ## Tests
 
-There is currently no `tests/` Terraform test suite. The validation script
-checks formatting, example validation and dashboard JSON. If you add native
-Terraform tests (`.tftest.hcl`), add them to `scripts/check.sh` and the CI
-workflow so they run on every PR.
+Native Terraform tests live in `tests/` and use mocked provider aliases, so
+they plan without a cluster. They cover backend selection, the vmsingle PVC
+lifecycle, Tailscale outputs and Ingresses, NetworkPolicies, and additional
+dashboards. `scripts/check.sh` and CI run them on every change. Add or update
+tests here whenever resource conditionals, outputs or validations change.
 
 ## Releasing
 
