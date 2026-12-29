@@ -64,8 +64,9 @@ variable "retention" {
   default = "30d"
 
   description = <<-EOT
-    Metrics retention. VictoriaMetrics accepts a duration with a unit suffix
-    (`30d`, `8w`, `1y`) or a bare number meaning months.
+    VictoriaMetrics `vmsingle` metrics retention. Accepts a duration with a unit
+    suffix (`30d`, `8w`, `1y`) or a bare number meaning months. Ignored when
+    `mimir_enabled` is true.
   EOT
 }
 
@@ -424,11 +425,11 @@ variable "tailscale_expose" {
   default = false
 
   description = <<-EOT
-    Expose the TSDB on the tailnet and Grafana through a Tailscale Ingress.
+    Expose the TSDB and Grafana through Tailscale Ingress resources (HTTPS).
 
     Requires the Tailscale Kubernetes operator, its `tailscale.com` resources
     and the `tailscale` ingress class to already exist in the cluster. When
-    false, the TSDB remains a ClusterIP Service and no Tailscale resources or
+    false, both Services remain ClusterIP and no Tailscale resources or
     annotations are created. Enable this only when Tailscale is installed; use
     `grafana_external_url` and your own ingress/load balancer for other network
     paths.
@@ -634,9 +635,9 @@ variable "network_policies_enabled" {
   description = <<-EOT
     Create default-deny ingress/egress NetworkPolicies for the observability
     namespace with explicit allowances for in-namespace traffic, the Tailscale
-    operator proxy, DNS, public HTTPS and vmagent scraping. Requires a CNI that
-    enforces NetworkPolicy (for example Calico or Cilium); on other CNIs the
-    objects are accepted but not enforced.
+    operator namespace, DNS, public HTTPS, the Kubernetes API server port 6443
+    and vmagent scraping. Requires a CNI that enforces NetworkPolicy (for example
+    Calico or Cilium); on other CNIs the objects are accepted but not enforced.
   EOT
 }
 

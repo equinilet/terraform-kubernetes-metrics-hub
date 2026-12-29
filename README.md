@@ -31,8 +31,8 @@ you switch back to VictoriaMetrics, the module creates a fresh PVC.
 | Component | Chart | Purpose |
 |---|---|---|
 | `vmsingle` | `victoria-metrics-single` 0.48.0 | TSDB + query API on a PVC |
-| `vmagent` | `victoria-metrics-agent` 0.49.0 | Scrapes the cluster, writes to the local TSDB |
-| `grafana` | `grafana-community/grafana` 13.2.7 | Dashboards, with the VM datasource provisioned |
+| `vmagent` | `victoria-metrics-agent` 0.49.0 | Scrapes the cluster and writes to the active TSDB |
+| `grafana` | `grafana-community/grafana` 13.2.7 | Dashboards, with the Prometheus-compatible TSDB datasource provisioned |
 | `vmalert` | `victoria-metrics-alert` 0.50.0 | Evaluates alert rules and runs Alertmanager |
 | `node-exporter` | `prometheus-node-exporter` 4.59.0 | Node CPU / memory / filesystem / network |
 | `kube-state-metrics` | `kube-state-metrics` 8.6.0 | `kube_*` object-state metrics |
@@ -71,8 +71,8 @@ the namespace already exists or is managed elsewhere.
 
 When `tailscale_expose = true`:
 
-- The TSDB is exposed through a `LoadBalancer` Service annotated with
-  `tailscale.com/expose`.
+- The TSDB is exposed through a Tailscale `Ingress`, which terminates HTTPS and
+  keeps its Service `ClusterIP`.
 - Grafana is exposed through a Tailscale `Ingress`, which terminates HTTPS.
 - `tailnet_domain` must be set to the tailnet MagicDNS domain.
 - The Tailscale operator and its CRDs/ingress class must already exist in the
@@ -89,8 +89,8 @@ When `tailscale_expose = false` (the default):
 - Set `grafana_external_url` if alert notification text should link to your
   Grafana URL.
 
-This works with any network path that makes the service reachable, including
-site-to-site VPNs, private links, or a service-mesh gateway.
+The in-cluster Services also work over any network path that reaches them,
+including site-to-site VPNs, private links, or a service-mesh gateway.
 
 See [examples/](examples/) for minimal non-Tailscale, Tailscale and Wasabi-backed Mimir example configurations.
 
@@ -100,13 +100,13 @@ Short-name starting profiles for `dev`, `stg` and `prod` live in
 
 ## Cardinality governance
 
-The module exposes per-environment cardinality controls, all set through the
-profiles:
+The module exposes per-environment cardinality controls; the committed profiles
+set starting values:
 
-- `metric_drop_labels` — label names dropped for every tenant. With Mimir these
+- `metric_drop_labels` — label names dropped for every series. With Mimir these
   are Mimir `limits.drop_labels`; with vmsingle they are applied as a
-  `labeldrop` rule on every built-in vmagent scrape job. The default profile
-  set drops high-churn identifiers such as `uid`, `id`, `name`,
+  `labeldrop` rule on every built-in vmagent scrape job. The committed profiles
+  drop high-churn identifiers such as `uid`, `id`, `name`,
   `pod_template_hash`, `controller_revision_hash`, `pod_template_generation`,
   `helm_sh_chart`, `topology_kubernetes_io_region` and
   `app_kubernetes_io_version`.
@@ -124,19 +124,21 @@ temporary overlap in series counts after changing the drop list.
 
 ## Security hardening
 
-`network_policies_enabled = true` creates default-deny ingress and egress
-NetworkPolicies for the namespace, with explicit allowances for in-namespace
-traffic, the Tailscale operator namespace, DNS, public HTTPS, the Kubernetes
-API server port (6443) and vmagent's scrape destinations. The internal CIDRs
-used by vmagent are configurable through `network_policy_internal_cidrs`. The
-policies require a CNI that enforces NetworkPolicy (Calico/Cilium).
+When `network_policies_enabled = true`, the module creates default-deny ingress
+and egress NetworkPolicies for the namespace, with explicit allowances for
+in-namespace traffic, the Tailscale operator namespace, DNS, public HTTPS, the
+Kubernetes API server port (6443) and vmagent's scrape destinations. The
+internal CIDRs used by vmagent are configurable through
+`network_policy_internal_cidrs`. The policies require a CNI that enforces
+NetworkPolicy (Calico/Cilium).
 
 When `tailscale_expose` is enabled, Grafana and the TSDB are exposed through
 Tailscale Ingress over HTTPS, not the raw TCP `tailscale.com/expose` Service
 annotation. `remote_write_url_tailnet` is therefore an `https://` URL and
-remote-write clients verify the Tailscale certificate. The shipper's egress
-proxy sets `tlsServerName` so certificate validation uses the Tailscale
-MagicDNS hostname while traffic goes through the in-cluster egress Service.
+remote-write clients verify the Tailscale certificate. The companion
+`kubernetes_metrics_shipper` module's egress proxy sets `tlsServerName` so
+certificate validation uses the Tailscale MagicDNS hostname while traffic goes
+through the in-cluster egress Service.
 
 Internal vmagent scrape jobs trust the service-account CA for the Kubernetes API
 server, kubelets and cAdvisor. The Grafana dashboard sidecar disables only
@@ -147,9 +149,13 @@ and should stay on (`mimir_s3_insecure = false`,
 
 ## Usage — no Tailscale
 
+The usage snippets use a local sibling checkout for `source`. When consuming the
+module from another repository, replace it with the published module source or a
+tagged `git::` URL for this repository.
+
 ```hcl
 module "metrics_hub" {
-  source = "./modules/kubernetes_metrics_hub"
+  source = "../terraform-kubernetes-metrics-hub"
 
   providers = {
     helm.cluster       = helm
@@ -169,7 +175,7 @@ module "metrics_hub" {
 
 ```hcl
 module "metrics_hub" {
-  source = "./modules/kubernetes_metrics_hub"
+  source = "../terraform-kubernetes-metrics-hub"
 
   providers = {
     helm.cluster       = helm
@@ -215,7 +221,7 @@ prefixes different (or set `mimir_s3_alertmanager_bucket` to point elsewhere).
 
 ```hcl
 module "metrics_hub" {
-  source = "./modules/kubernetes_metrics_hub"
+  source = "../terraform-kubernetes-metrics-hub"
 
   providers = {
     helm.cluster       = helm
@@ -252,7 +258,7 @@ environment variables, never in the Mimir ConfigMap.
 
 ```hcl
 module "metrics_hub" {
-  source = "./modules/kubernetes_metrics_hub"
+  source = "../terraform-kubernetes-metrics-hub"
 
   providers = {
     helm.cluster       = helm
@@ -345,9 +351,11 @@ every node.
 - **The charts require Helm >= 3.14.** The Terraform Helm provider v3.2 embeds a
   compatible Helm version; an old local Helm may not render these charts.
 - **node-exporter's pod label is `prometheus-node-exporter`.**
-- **Retention and storage:** `retention` accepts a duration suffix (`30d`, `8w`,
-  `1y`) or a bare number meaning months. Growing the PVC also requires growing
-  the filesystem; watch your volume-filling alert.
+- **vmsingle retention and storage:** `retention` and `storage_size` apply to
+  the VictoriaMetrics `vmsingle` backend and are ignored while `mimir_enabled =
+  true`. `retention` accepts a duration suffix (`30d`, `8w`, `1y`) or a bare
+  number meaning months. Growing the PVC also requires growing the filesystem;
+  watch your volume-filling alert.
 
 ## Provider requirements
 
@@ -365,3 +373,13 @@ terraform {
   }
 }
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development loop, commit hooks,
+validation pipeline and release process. Coding agents should follow
+[AGENTS.md](AGENTS.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
